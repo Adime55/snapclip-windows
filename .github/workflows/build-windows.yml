@@ -40,13 +40,19 @@ jobs:
             -o publish\win-x64
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-          # 随包附带 VC++ x64 运行库 DLL（确保未预装 VC++ Redist 的 Windows 电脑也能零门槛启动录屏）
-          $vcRedist = Get-ChildItem "C:\Program Files\Microsoft Visual Studio\2022\*\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory -ErrorAction SilentlyContinue | Select-Object -Last 1
-          if ($vcRedist) {
-            Copy-Item "$($vcRedist.FullName)\vcruntime140.dll" "publish\win-x64\" -Force -ErrorAction SilentlyContinue
-            Copy-Item "$($vcRedist.FullName)\vcruntime140_1.dll" "publish\win-x64\" -Force -ErrorAction SilentlyContinue
-            Copy-Item "$($vcRedist.FullName)\msvcp140.dll" "publish\win-x64\" -Force -ErrorAction SilentlyContinue
-            Write-Host "Bundled VC++ CRT DLLs from $($vcRedist.FullName)"
+          # 剔除体积庞大的 .pdb / .xml 调试与文档符号，大幅瘦身安装包
+          Get-ChildItem "publish\win-x64" -Include "*.pdb","*.xml" -Recurse | Remove-Item -Force -ErrorAction SilentlyContinue
+
+          # 随包附带 VC++ x64 运行库 DLL（优先 VS Redist，兜底 System32，确保未预装 VC++ Redist 的干净 Windows 电脑录屏零报错）
+          $vcRedist = Get-ChildItem "C:\Program Files\Microsoft Visual Studio\*\*\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory -ErrorAction SilentlyContinue | Select-Object -Last 1
+          $crtDir = if ($vcRedist) { $vcRedist.FullName } else { "C:\Windows\System32" }
+          foreach ($dll in @("vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll", "msvcp140_1.dll", "concrt140.dll")) {
+            $src = Join-Path $crtDir $dll
+            if (!(Test-Path $src)) { $src = Join-Path "C:\Windows\System32" $dll }
+            if (Test-Path $src) {
+              Copy-Item $src "publish\win-x64\" -Force
+              Write-Host "Bundled CRT DLL: $src"
+            }
           }
 
           # 校验关键文件存在
