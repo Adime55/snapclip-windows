@@ -38,6 +38,7 @@ jobs:
             -p:DebugType=None `
             -p:DebugSymbols=false `
             -o publish\win-x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           # 随包附带 VC++ x64 运行库 DLL（确保未预装 VC++ Redist 的 Windows 电脑也能零门槛启动录屏）
           $vcRedist = Get-ChildItem "C:\Program Files\Microsoft Visual Studio\2022\*\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory -ErrorAction SilentlyContinue | Select-Object -Last 1

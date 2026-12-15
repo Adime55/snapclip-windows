@@ -230,7 +230,7 @@
                             </StackPanel>
                             <TextBox x:Name="EditorContentBox" Grid.Row="1" MinHeight="120"
                                      AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
-                                     Padding="8,6" FontSize="13" LineHeight="20" BorderBrush="{StaticResource GlassHairline}" />
+                                     Padding="8,6" FontSize="13" TextBlock.LineHeight="20" BorderBrush="{StaticResource GlassHairline}" />
                         </Grid>
 
                         <DockPanel Grid.Row="5">
@@ -293,7 +293,7 @@
                         </DockPanel>
                         <Grid Grid.Row="1" Margin="0,0,0,10">
                             <TextBox x:Name="PreviewTextContent" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
-                                     Padding="10,8" FontSize="13" LineHeight="20" Background="#F6F7FB" BorderBrush="{StaticResource GlassHairline}" />
+                                     Padding="10,8" FontSize="13" TextBlock.LineHeight="20" Background="#F6F7FB" BorderBrush="{StaticResource GlassHairline}" />
                             <Image x:Name="PreviewImageContent" Visibility="Collapsed" Stretch="Uniform" MaxHeight="240" RenderOptions.BitmapScalingMode="HighQuality" />
                         </Grid>
                         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
