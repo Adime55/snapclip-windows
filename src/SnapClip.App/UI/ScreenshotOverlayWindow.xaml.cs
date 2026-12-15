@@ -890,10 +890,10 @@ public partial class ScreenshotOverlayWindow : Window
         if (dlg.ShowDialog() == true)
         {
             File.WriteAllBytes(dlg.FileName, bytes);
-            _settings.Current.ScreenshotSaveDirectory = Path.GetDirectoryName(dlg.FileName) ?? dir;
+            _settings.Current.ScreenshotSaveDirectory = System.IO.Path.GetDirectoryName(dlg.FileName) ?? dir;
             _settings.Save();
             _sound.Play(SnapSoundEffect.SaveOrOcr);
-            ScreenToastWindow.ShowToast($"已保存截图：{Path.GetFileName(dlg.FileName)}");
+            ScreenToastWindow.ShowToast($"已保存截图：{System.IO.Path.GetFileName(dlg.FileName)}");
         }
     }
 

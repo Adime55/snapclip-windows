@@ -355,7 +355,7 @@ internal static class Win32Interop
         var sbTitle = new StringBuilder(256);
         var sbClass = new StringBuilder(128);
 
-        EnumWindows((hwnd, _) =>
+        EnumWindows((hwnd, lParam) =>
         {
             if (!IsWindowVisible(hwnd) || IsIconic(hwnd)) return true;
 
