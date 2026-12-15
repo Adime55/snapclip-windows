@@ -1,0 +1,77 @@
+<Window x:Class="SnapClip.App.UI.RecordingSelectionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="#01000000"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize">
+    <Grid x:Name="RootGrid" Focusable="True">
+        <!-- 透明暗色遮罩（窗口/框选时挖空，全屏时不压暗） -->
+        <Path x:Name="DimMaskPath" Fill="#52000000" IsHitTestVisible="False" />
+
+        <!-- 高亮边框画布 -->
+        <Canvas x:Name="OverlayCanvas" Background="Transparent" />
+
+        <!-- 顶部目标提示胶囊 -->
+        <Border x:Name="TargetBadge"
+                HorizontalAlignment="Left" VerticalAlignment="Top"
+                Padding="12,5" CornerRadius="10"
+                Background="#DD141720" BorderBrush="#44FFFFFF" BorderThickness="0.9"
+                IsHitTestVisible="False">
+            <TextBlock x:Name="TargetBadgeText"
+                       Foreground="White"
+                       FontFamily="Microsoft YaHei UI, Consolas"
+                       FontSize="12" FontWeight="SemiBold" />
+        </Border>
+
+        <!-- 底部 Apple Liquid Glass 录屏控制条 -->
+        <Border x:Name="DockBorder"
+                HorizontalAlignment="Left" VerticalAlignment="Top"
+                Padding="11,7" CornerRadius="22"
+                Background="#F2F7F8FC" BorderBrush="#CCFFFFFF" BorderThickness="1">
+            <Border.Effect>
+                <DropShadowEffect Color="#45000000" BlurRadius="22" ShadowDepth="6" Opacity="0.58" />
+            </Border.Effect>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="BtnFullScreen"
+                        Content="整个屏幕"
+                        MinWidth="78" Height="28" Padding="10,0"
+                        BorderThickness="0" Cursor="Hand" FontWeight="SemiBold" FontSize="12"
+                        ToolTip="一键切换录制整个屏幕 (F)"
+                        Click="FullScreen_Click" />
+
+                <Border Width="1" Height="18" Background="#22000000" Margin="8,0" />
+
+                <StackPanel x:Name="QualityPanel" Orientation="Horizontal" VerticalAlignment="Center" />
+
+                <Border Width="1" Height="18" Background="#22000000" Margin="8,0" />
+
+                <Button x:Name="BtnAudio"
+                        Content="静音"
+                        MinWidth="76" Height="28" Padding="10,0"
+                        BorderThickness="0" Cursor="Hand" FontWeight="Medium" FontSize="12"
+                        ToolTip="同步录制电脑系统声音"
+                        Click="Audio_Click" />
+
+                <Border Width="1" Height="18" Background="#22000000" Margin="8,0" />
+
+                <Button x:Name="BtnStart"
+                        Content="● 开始录制 ⏎"
+                        Height="30" Padding="14,0"
+                        Background="#E83344" Foreground="White"
+                        BorderThickness="0" Cursor="Hand" FontWeight="SemiBold" FontSize="12.5"
+                        ToolTip="开始录制当前窗口、框选区域或整个屏幕 (回车)"
+                        Click="Start_Click" />
+
+                <Button Content="✕"
+                        Width="28" Height="28" Margin="6,0,0,0"
+                        Background="#14000000" Foreground="#333A48"
+                        BorderThickness="0" Cursor="Hand" FontSize="12"
+                        ToolTip="取消录屏 (Esc)"
+                        Click="Cancel_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

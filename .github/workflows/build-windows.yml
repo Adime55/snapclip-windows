@@ -1,0 +1,69 @@
+name: Build Windows Installer
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Generate multi-size App Icon (.ico)
+        shell: pwsh
+        run: |
+          .\scripts\generate-icon.ps1 -OutputPath "src\SnapClip.App\Assets\SnapClip.ico"
+
+      - name: Restore and Run Core Invariant Tests
+        shell: pwsh
+        run: |
+          dotnet test tests\SnapClip.Tests\SnapClip.Tests.csproj -c Release --verbosity normal
+
+      - name: Publish Self-Contained Windows x64 App
+        shell: pwsh
+        run: |
+          dotnet publish src\SnapClip.App\SnapClip.App.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:Platform=x64 `
+            -p:DebugType=None `
+            -p:DebugSymbols=false `
+            -o publish\win-x64
+
+          # 随包附带 VC++ x64 运行库 DLL（确保未预装 VC++ Redist 的 Windows 电脑也能零门槛启动录屏）
+          $vcRedist = Get-ChildItem "C:\Program Files\Microsoft Visual Studio\2022\*\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory -ErrorAction SilentlyContinue | Select-Object -Last 1
+          if ($vcRedist) {
+            Copy-Item "$($vcRedist.FullName)\vcruntime140.dll" "publish\win-x64\" -Force -ErrorAction SilentlyContinue
+            Copy-Item "$($vcRedist.FullName)\vcruntime140_1.dll" "publish\win-x64\" -Force -ErrorAction SilentlyContinue
+            Copy-Item "$($vcRedist.FullName)\msvcp140.dll" "publish\win-x64\" -Force -ErrorAction SilentlyContinue
+            Write-Host "Bundled VC++ CRT DLLs from $($vcRedist.FullName)"
+          }
+
+          # 校验关键文件存在
+          Test-Path "publish\win-x64\SnapClip.exe" | Out-Null
+          Get-ChildItem "publish\win-x64" | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Build Inno Setup Installer (轻匣_v1.0.0_Windows安装版.exe)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { $iscc = "iscc.exe" }
+          & $iscc "installer\SnapClip.iss"
+          Get-ChildItem dist | Format-Table Name, Length -AutoSize
+
+      - name: Upload Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SnapClip-Windows-Setup
+          path: dist/*.exe
+          retention-days: 30

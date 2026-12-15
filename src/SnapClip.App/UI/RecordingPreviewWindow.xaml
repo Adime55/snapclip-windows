@@ -1,0 +1,121 @@
+<Window x:Class="SnapClip.App.UI.RecordingPreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="轻匣 · 录屏预览与裁切"
+        Width="780" Height="580"
+        MinWidth="680" MinHeight="500"
+        WindowStartupLocation="CenterScreen"
+        Background="#F6F7FB"
+        FontFamily="Microsoft YaHei UI, Segoe UI">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶栏信息 -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="●" Foreground="#635BFF" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                <TextBlock Text="录屏预览与裁切" FontSize="15" FontWeight="SemiBold" Foreground="#181B22" VerticalAlignment="Center" />
+                <Border Background="#14635BFF" CornerRadius="10" Padding="8,2.5" Margin="10,0,0,0">
+                    <TextBlock x:Name="MetaText" FontSize="11.5" Foreground="#5E52F5" FontWeight="Medium" />
+                </Border>
+            </StackPanel>
+            <TextBlock x:Name="NoticeText"
+                       HorizontalAlignment="Right"
+                       VerticalAlignment="Center"
+                       FontSize="12" Foreground="#5E52F5" FontWeight="SemiBold" />
+        </DockPanel>
+
+        <!-- 视频回放区域 -->
+        <Border Grid.Row="1" CornerRadius="14" Background="#11131A" BorderBrush="#1C000000" BorderThickness="1" ClipToBounds="True">
+            <Grid>
+                <MediaElement x:Name="VideoPlayer"
+                              LoadedBehavior="Manual"
+                              UnloadedBehavior="Close"
+                              Stretch="Uniform"
+                              MouseLeftButtonUp="VideoPlayer_MouseLeftButtonUp"
+                              MediaOpened="VideoPlayer_MediaOpened"
+                              MediaEnded="VideoPlayer_MediaEnded" />
+
+                <Button x:Name="CenterPlayBtn"
+                        Content="▶"
+                        Width="54" Height="54"
+                        Visibility="Collapsed"
+                        Background="#CC635BFF" Foreground="White"
+                        FontSize="20" BorderThickness="0" Cursor="Hand"
+                        Click="PlayPause_Click" />
+
+                <Border x:Name="BusyOverlay" Visibility="Collapsed" Background="#99000000">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock x:Name="BusyText" Text="正在裁切并导出…" Foreground="White" FontSize="13.5" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 时间轴首尾裁切区 -->
+        <Border Grid.Row="2" Margin="0,12,0,12" Padding="12,10" CornerRadius="14"
+                Background="White" BorderBrush="#18000000" BorderThickness="1">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BtnPlayPause" Content="⏸" Width="28" Height="28" Margin="0,0,8,0"
+                                Background="#635BFF" Foreground="White" BorderThickness="0" Cursor="Hand" FontWeight="Bold"
+                                Click="PlayPause_Click" />
+                        <TextBlock x:Name="TimeReadout" Text="00:00.0 / 00:00.0"
+                                   FontFamily="Consolas" FontSize="12" FontWeight="SemiBold" Foreground="#181B22" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBlock x:Name="TrimSummaryText" Text="拖动左右紫色手柄可快速裁切首尾片段"
+                                   FontSize="11.5" Foreground="#646C7D" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <Button x:Name="BtnResetTrim" Content="重置裁切" Visibility="Collapsed"
+                                Padding="8,3" Background="#14000000" Foreground="#333A48" BorderThickness="0" Cursor="Hand" FontSize="11"
+                                Click="ResetTrim_Click" />
+                    </StackPanel>
+                </DockPanel>
+
+                <Canvas x:Name="TrimTrackCanvas" Height="42" Background="Transparent" SizeChanged="TrimTrackCanvas_SizeChanged"
+                        MouseLeftButtonDown="TrimTrackCanvas_MouseLeftButtonDown"
+                        MouseMove="TrimTrackCanvas_MouseMove"
+                        MouseLeftButtonUp="TrimTrackCanvas_MouseLeftButtonUp">
+                    <Border x:Name="TrackBg" Height="34" CornerRadius="8" Background="#ECEEF6" Canvas.Top="4" IsHitTestVisible="False" />
+                    <Rectangle x:Name="LeftDimRect" Height="34" Fill="#66000000" Canvas.Top="4" IsHitTestVisible="False" />
+                    <Rectangle x:Name="RightDimRect" Height="34" Fill="#66000000" Canvas.Top="4" IsHitTestVisible="False" />
+                    <Border x:Name="ActiveSpanBorder" Height="34" BorderBrush="#635BFF" BorderThickness="0,2.5,0,2.5" Background="#24635BFF" Canvas.Top="4" IsHitTestVisible="False" />
+                    <Border x:Name="PlayheadBar" Width="2.5" Height="40" CornerRadius="1" Background="#181B22" Canvas.Top="1" IsHitTestVisible="False" />
+                    <Border x:Name="LeftHandle" Width="13" Height="34" CornerRadius="6,0,0,6" Background="#635BFF" Canvas.Top="4" Cursor="SizeWE">
+                        <Border Width="2" Height="14" Background="White" CornerRadius="1" />
+                    </Border>
+                    <Border x:Name="RightHandle" Width="13" Height="34" CornerRadius="0,6,6,0" Background="#635BFF" Canvas.Top="4" Cursor="SizeWE">
+                        <Border Width="2" Height="14" Background="White" CornerRadius="1" />
+                    </Border>
+                </Canvas>
+            </StackPanel>
+        </Border>
+
+        <!-- 底部四路导出操作栏 -->
+        <DockPanel Grid.Row="3">
+            <Button x:Name="BtnDiscard" Content="丢弃" Padding="14,7"
+                    Background="#18FF3B30" Foreground="#D92D20" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand"
+                    Click="Discard_Click" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="BtnCopyDelete" Content="复制后删除" Padding="14,7" Margin="0,0,8,0"
+                        Background="#ECEEF6" Foreground="#181B22" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand"
+                        ToolTip="立即复制到剪贴板可直接 Ctrl+V 发微信/资源管理器，粘贴完成切走后自动清理临时文件，不留本地垃圾"
+                        Click="CopyAndDelete_Click" />
+                <Button x:Name="BtnCopyKeep" Content="复制到剪贴板" Padding="14,7" Margin="0,0,8,0"
+                        Background="#ECEEF6" Foreground="#181B22" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand"
+                        ToolTip="复制 MP4 到剪贴板并保留本地缓存文件"
+                        Click="CopyKeep_Click" />
+                <Button x:Name="BtnSaveAs" Content="保存到…" Padding="18,7"
+                        Background="#635BFF" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand"
+                        Click="SaveAs_Click" />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>
